@@ -21,7 +21,9 @@ check_matrix <- function(x) {
   if (! isTRUE(all.equal(
     range(rowSums(x, dims = 2)),
     c(1, 1)))) {
-    problem_rows <- which(rowSums(x, dims = 2) != 1, arr.ind = TRUE)
+    problem_rows <- which(
+      abs(rowSums(x, dims = 2) - 1) > .Machine$double.eps^0.5, arr.ind = TRUE
+    )
     problem_rows <- data.frame(
       cycle = problem_rows[,1], 
                                state = get_state_names(x)[problem_rows[,2]])
