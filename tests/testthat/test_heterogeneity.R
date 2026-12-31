@@ -151,3 +151,21 @@ test_that(
     )
   }
 )
+
+test_that("parameters sharing the same value in a row are all updated", {
+  par <- define_parameters(a = 0, b = 0, p = .1 + .2 * a + .3 * b)
+  mod <- define_strategy(
+    transition = define_transition(C, p, 0, 1),
+    define_state(cost = 1, ly = 1),
+    define_state(cost = 0, ly = 0)
+  )
+  res <- run_model(
+    mod, parameters = par, cycles = 5, cost = cost, effect = ly,
+    method = "beginning"
+  )
+  upd <- update(res, newdata = data.frame(a = c(0, 1, 1), b = c(1, 0, 1)))
+  expect_equal(
+    upd$updated_model$ly,
+    1000 * sapply(c(.4, .3, .6), function(p) sum((1 - p) ^ (0:4)))
+  )
+})

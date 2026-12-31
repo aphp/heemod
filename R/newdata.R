@@ -129,7 +129,12 @@ eval_newdata <- function(new_parameters, strategy, old_parameters,
     new_parameters
   )
   
-  new_parameters <- setdiff(new_parameters, get_new_surv_parameters(new_parameters))
+  get_new_surv_parameters(new_parameters)
+  # not setdiff(): two parameters can share the same value
+  new_parameters <- Filter(
+    function(x) ! inherits(x, "surv_psa"),
+    new_parameters
+  )
   
   tidy_new_param <- to_dots(new_parameters)
   
